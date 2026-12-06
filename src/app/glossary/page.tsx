@@ -1,9 +1,8 @@
-import { promises as fs } from 'fs';
-import path from 'path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { parseMarkdown, Section } from '@/lib/markdown';
+import { readPublicDoc } from '@/lib/public-docs';
 
 const SITE_URL = 'https://agentkarma.io';
 
@@ -45,8 +44,7 @@ function parseGlossaryTerms(md: string): Term[] {
 }
 
 export default async function GlossaryPage() {
-  const glossaryPath = path.join(process.cwd(), 'docs', 'glossary.md');
-  const content = await fs.readFile(glossaryPath, 'utf-8').catch(() => '');
+  const content = await readPublicDoc('glossary.md');
   const sections = parseMarkdown(content);
   const terms = parseGlossaryTerms(content);
 

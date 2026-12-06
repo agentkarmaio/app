@@ -55,3 +55,7 @@ next-env.d.ts
 /contracts/agentkarma-bond-escrow/test_snapshots/
 /contracts/agent-bond/target/
 /contracts/agent-bond/test_snapshots/
+
+# Private working docs. Three of them are served by the site and are copied in
+# at build/deploy time by `bun run docs:sync` (src/lib/public-docs.ts).
+/docs/

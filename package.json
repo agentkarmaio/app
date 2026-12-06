@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "bun next dev -p 3737",
+    "docs:sync": "bun run src/scripts/sync-public-docs.ts",
+    "prebuild": "bun run docs:sync",
     "build": "bun next build",
     "start": "bun next start",
-    "deploy": "bun run db:indexing && bun run db:functions && servel deploy",
+    "deploy": "bun run docs:sync && bun run db:indexing && bun run db:functions && servel deploy",
     "lint": "bun eslint .",
     "db:push": "servel pf @agentkarma-db/db:5432 -- bun drizzle-kit push",
     "db:studio": "servel port-forward @agentkarma-db/db:5432 -- bun drizzle-kit studio",

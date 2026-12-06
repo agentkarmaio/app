@@ -1,8 +1,7 @@
-import { promises as fs } from 'fs';
-import path from 'path';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { parseMarkdown, Section } from '@/lib/markdown';
+import { readPublicDoc } from '@/lib/public-docs';
 
 const SITE_URL = 'https://agentkarma.io';
 
@@ -19,13 +18,7 @@ export const metadata = {
 };
 
 export default async function ProtocolPage() {
-  const rfcPath = path.join(process.cwd(), 'docs', 'rfc', 'karma-protocol.md');
-  let content: string;
-  try {
-    content = await fs.readFile(rfcPath, 'utf-8');
-  } catch {
-    content = 'RFC document not found.';
-  }
+  const content = await readPublicDoc('rfc/karma-protocol.md');
 
   const { version, status, date } = extractRFCMetadata(content);
   const sections = parseMarkdown(content);

@@ -6,21 +6,15 @@
  * Also served at /.well-known/llms-full.txt via next.config.ts rewrite.
  */
 
-import { promises as fs } from 'fs';
-import path from 'path';
+import { readPublicDoc } from '@/lib/public-docs';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://agentkarma.io';
 
-async function readDoc(rel: string): Promise<string> {
-  const p = path.join(process.cwd(), 'docs', rel);
-  return fs.readFile(p, 'utf-8').catch(() => '');
-}
-
 async function buildBody(): Promise<string> {
   const [pitch, glossary, rfc] = await Promise.all([
-    readDoc('PITCH.md'),
-    readDoc('glossary.md'),
-    readDoc('rfc/karma-protocol.md'),
+    readPublicDoc('PITCH.md'),
+    readPublicDoc('glossary.md'),
+    readPublicDoc('rfc/karma-protocol.md'),
   ]);
 
   return [
@@ -34,19 +28,19 @@ async function buildBody(): Promise<string> {
     ``,
     `## Pitch`,
     ``,
-    pitch || '_PITCH.md unavailable_',
+    pitch,
     ``,
     `---`,
     ``,
     `## Glossary`,
     ``,
-    glossary || '_glossary.md unavailable_',
+    glossary,
     ``,
     `---`,
     ``,
     `## Karma Protocol RFC`,
     ``,
-    rfc || '_RFC unavailable_',
+    rfc,
     ``,
   ].join('\n');
 }
