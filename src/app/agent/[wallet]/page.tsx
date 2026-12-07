@@ -16,7 +16,7 @@ import {
   type WalletScanInfo,
 } from '@/db/client';
 import { cachedAgentLiveBundle, cachedAgentCardFields } from '@/db/cached';
-import { getTrustTier } from '@/scoring/index';
+import { declaredTrustTier } from '@/scoring/index';
 import type { AgentLiveBundle, WalletScoreJson } from '@/scoring/live-agent-score';
 import { ScoreRing } from '@/components/karma/score-ring';
 import { TierBadge } from '@/components/karma/tier-badge';
@@ -104,7 +104,7 @@ async function synthesizeRegistryWalletRow(
     last_seen: null,
     tx_count: 0,
     score,
-    trust_tier: getTrustTier(score),
+    trust_tier: declaredTrustTier(score),
     updated_at: (row?.last_indexed_at as string) ?? nowIso,
     claimed: false,
     display_name: reg?.name ?? null,

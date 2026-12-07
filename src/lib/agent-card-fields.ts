@@ -14,7 +14,7 @@
  */
 
 import { getWallet, getWalletsByAddressAnyChain, getErc8004Agent, getErc8004AgentByAddress } from '@/db/client';
-import { getTrustTier } from '@/scoring/index';
+import { declaredTrustTier } from '@/scoring/index';
 import type { Chain, Wallet } from '@/db/schema';
 import { getRegistryAgentsForAddress } from '@/db/enrichment-queries';
 import { canonicalAddress } from '@/lib/chain-detect';
@@ -56,7 +56,7 @@ function fromRegistry(row: Record<string, unknown>, chain: string, wallet: strin
   return {
     name: typeof reg.name === 'string' && reg.name.trim() ? reg.name : `Agent ${short(wallet)}`,
     score,
-    tier: getTrustTier(score),
+    tier: declaredTrustTier(score),
     badge: 'declared',
     txCount: 0, // declared-tier: no indexed receipt transactions
     chain,

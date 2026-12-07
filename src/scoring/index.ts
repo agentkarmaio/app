@@ -123,6 +123,19 @@ function tierMin(a: TrustTier, b: TrustTier): TrustTier {
   return TIER_RANK[a] <= TIER_RANK[b] ? a : b;
 }
 
+/**
+ * Ceiling for a declared-only score: registry metadata quality with no observed
+ * activity and no receipts. It equals the thin / no-receipt cell of the evidence
+ * table below, so a declared 100 reads like a one-transaction wallet would, not
+ * "Excellent". Mirrored in src/db/sql/explore-agents-view.sql (guarded by
+ * declared-tier-ceiling.test.ts).
+ */
+export const DECLARED_TIER_CEILING: TrustTier = 'Fair';
+
+export function declaredTrustTier(score: number): TrustTier {
+  return tierMin(getTrustTier(score), DECLARED_TIER_CEILING);
+}
+
 // [behavioral thickness][receipt strength] → ceiling tier
 // rows: thin · moderate · thick   cols: none · some · strong
 const EVIDENCE_CEILING: TrustTier[][] = [

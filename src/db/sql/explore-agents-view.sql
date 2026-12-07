@@ -70,10 +70,9 @@ CREATE OR REPLACE VIEW explore_agents AS
     CASE
       WHEN r.metadata_score <= 20 THEN 'Unrated'
       WHEN r.metadata_score <= 40 THEN 'Poor'
-      WHEN r.metadata_score <= 60 THEN 'Fair'
-      WHEN r.metadata_score <= 75 THEN 'Good'
-      WHEN r.metadata_score <= 90 THEN 'Very Good'
-      ELSE 'Excellent'
+      -- Declared-only ceiling: metadata quality with no observed activity never
+      -- reads above 'Fair' (DECLARED_TIER_CEILING in src/scoring/index.ts).
+      ELSE 'Fair'
     END                                  AS trust_tier,
     'declared'                           AS confidence_badge,
     -- Preserve the deployed view's unconstrained numeric types: the former

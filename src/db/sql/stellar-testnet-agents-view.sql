@@ -123,10 +123,9 @@ CREATE OR REPLACE VIEW stellar_testnet_agents AS
       WHEN o.observed THEN w.trust_tier
       WHEN r.metadata_score <= 20 THEN 'Unrated'
       WHEN r.metadata_score <= 40 THEN 'Poor'
-      WHEN r.metadata_score <= 60 THEN 'Fair'
-      WHEN r.metadata_score <= 75 THEN 'Good'
-      WHEN r.metadata_score <= 90 THEN 'Very Good'
-      ELSE 'Excellent'
+      -- Declared-only ceiling: metadata quality with no observed activity never
+      -- reads above 'Fair' (DECLARED_TIER_CEILING in src/scoring/index.ts).
+      ELSE 'Fair'
     END                                  AS trust_tier,
     CASE WHEN o.observed THEN w.confidence_badge ELSE 'declared' END AS confidence_badge,
     w.autonomy_score::numeric            AS autonomy_score,

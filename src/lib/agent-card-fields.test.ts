@@ -92,7 +92,7 @@ describe('robinhood unfurl fields', () => {
       metadata_score: 82, registration: { name: 'Hood agent' } });
     try {
       expect(await resolveAgentCardFields(address, { chain: 'robinhood', agentId: 0 })).toEqual({
-        name: 'Hood agent', score: 82, tier: 'Very Good', badge: 'declared', txCount: 0, chain: 'robinhood',
+        name: 'Hood agent', score: 82, tier: 'Fair', badge: 'declared', txCount: 0, chain: 'robinhood',
         claimed: false, isRegistry: true, profileUrl: `/agent/${address}?chain=robinhood&agentId=0`,
       });
       expect(registry).toHaveBeenCalledWith('robinhood', 0);

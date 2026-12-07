@@ -520,7 +520,7 @@ test('registry explorer preserves measured metrics, unknowns, identities and cha
     ORDER BY chain,stellar_agent_id,celo_agent_id) t;`));
   expect(rows).toHaveLength(5);
   expect(rows[0]).toMatchObject({ chain: 'celo', address: 'shared', celo_agent_id: 0, stellar_agent_id: null,
-    provider_score: 70, score: 70, rank_score: 49, confidence_badge: 'declared', trust_tier: 'Good',
+    provider_score: 70, score: 70, rank_score: 49, confidence_badge: 'declared', trust_tier: 'Fair',
     autonomy_score: 0, autonomy_label: 'human-like', tx_count: 2, metric_cadence: 0,
     metric_success_rate: 0, metric_diversity: 0, metric_volume: 0, metric_age: 0 });
   for (const row of [rows[1], rows[4]]) {
@@ -664,9 +664,9 @@ describe('robinhood (registry-only) at the database', () => {
       FROM explore_agents WHERE chain='robinhood') t;`));
     expect(rows).toEqual([
       { chain: 'robinhood', address: '0xowner', display_name: 'Real', robinhood_agent_id: 0, celo_agent_id: null,
-        provider_score: 82, consumer_score: null, trust_tier: 'Very Good', confidence_badge: 'declared', rank_score: 57.4 },
+        provider_score: 82, consumer_score: null, trust_tier: 'Fair', confidence_badge: 'declared', rank_score: 57.4 },
       { chain: 'robinhood', address: '0xipfs', display_name: 'Pinned', robinhood_agent_id: 4, celo_agent_id: null,
-        provider_score: 95, consumer_score: null, trust_tier: 'Excellent', confidence_badge: 'declared', rank_score: 66.5 },
+        provider_score: 95, consumer_score: null, trust_tier: 'Fair', confidence_badge: 'declared', rank_score: 66.5 },
     ]);
     // The exclusion is scoped to robinhood: the same host on Celo is untouched.
     expect(query("SELECT count(*) FROM explore_agents WHERE chain='celo';")).toBe('1');
@@ -714,7 +714,7 @@ describe('stellar-testnet (API-only) at the database', () => {
         consumer_score: 40, score: 55, trust_tier: 'Fair', confidence_badge: 'receipt-backed', rank_score: 55, tx_count: 3, registry_owner: 'G-owner' },
       // Nothing observed (no wallet row; NULL agent_wallet → owner) → declared metadata score.
       { chain: 'stellar-testnet', address: 'G-owner', display_name: 'Declared', stellar_agent_id: 1, provider_score: 100,
-        consumer_score: null, score: 100, trust_tier: 'Excellent', confidence_badge: 'declared', rank_score: 70, tx_count: 0, registry_owner: 'G-owner' },
+        consumer_score: null, score: 100, trust_tier: 'Fair', confidence_badge: 'declared', rank_score: 70, tx_count: 0, registry_owner: 'G-owner' },
     ]);
   });
 

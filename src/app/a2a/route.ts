@@ -28,7 +28,7 @@ import {
 } from '@/app/mcp/route';
 import { enforceRateLimit } from '@/lib/rate-limit';
 import { getErc8004Agent } from '@/db/client';
-import { getTrustTier } from '@/scoring/index';
+import { declaredTrustTier } from '@/scoring/index';
 import { scoreMetadataQuality } from '@/scoring/celo-metadata';
 import type { Chain } from '@/db/schema';
 import { registryExplorerLink } from '@/lib/chain-meta';
@@ -397,7 +397,7 @@ function registryAgentJson(row: Record<string, unknown>, chain: Chain, agentId: 
     name: typeof reg.name === 'string' ? reg.name : null,
     // Provider Karma for an ERC-8004 registry agent IS its declared metadata
     // quality (Tier 3). Consumer face is null — EVM agents are declared-tier.
-    provider: { score, trustTier: score === null ? 'Unrated' : getTrustTier(score), confidenceBadge: 'declared', hasSignal: score !== null },
+    provider: { score, trustTier: score === null ? 'Unrated' : declaredTrustTier(score), confidenceBadge: 'declared', hasSignal: score !== null },
     consumer: {
       score: null,
       trustTier: 'Unrated',
