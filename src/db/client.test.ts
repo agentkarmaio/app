@@ -24,6 +24,7 @@ import {
   getRecentTransactionsForWallet,
   upsertWallet,
   upsertErc8004Agents,
+  upsertErc8004Feedback,
 } from './client';
 import type { Transaction } from './schema';
 import type { ScannedAgent } from '@/indexer/erc8004-registry';
@@ -1692,5 +1693,55 @@ describe('upsertErc8004Agents retains stored registrations over unreachable read
     const rows = f.captured[0].rows as Array<Record<string, unknown>>;
     expect(rows[0].registration).toBeNull();
     expect(rows[0].registration_status).toBe('unreachable');
+  });
+});
+
+// Postgres text/jsonb reject U+0000. Celo agent 10220 (registered 2026-12-02)
+// returns raw binary as its tokenURI — 30 NUL bytes — and one such member
+// failed the whole upsert batch, freezing the Celo registry cursor at 10219.
+describe('erc8004 upserts strip NUL characters Postgres cannot store', () => {
+  function capture() {
+    const captured: Captured[] = [];
+    const client = {
+      from(table: string) {
+        const b: Record<string, unknown> = {};
+        b.upsert = (rows: unknown, opts: unknown) => {
+          captured.push({ table, op: 'upsert', rows, opts });
+          return Promise.resolve({ error: null });
+        };
+        return b;
+      },
+    };
+    return { client, captured };
+  }
+  const hasNul = (v: unknown) => JSON.stringify(v).includes('\\u0000');
+
+  test('agent token_uri and nested registration strings/keys', async () => {
+    const f = capture();
+    __setSupabaseForTest(f.client as never);
+    const agent: ScannedAgent = {
+      agentId: 10220, owner: '0xo', agentWallet: '0xw',
+      tokenURI: '\u0000'.repeat(30) + '\u0003\u0011',
+      registration: { name: 'A\u0000gent', services: [{ endpoint: 'https://x\u0000' }], ['k\u0000']: 1 } as never,
+      registrationStatus: 'invalid', metadataScore: 0,
+    };
+    expect(await upsertErc8004Agents('celo', [agent])).toBe(1);
+    const row = (f.captured[0].rows as Array<Record<string, unknown>>)[0];
+    expect(hasNul(row)).toBe(false);
+    expect(row.token_uri).toBe('\u0003\u0011');
+    expect(row.registration).toEqual({ name: 'Agent', services: [{ endpoint: 'https://x' }], k: 1 });
+    expect(row.agent_id).toBe(10220);
+  });
+
+  test('feedback tags', async () => {
+    const f = capture();
+    __setSupabaseForTest(f.client as never);
+    await upsertErc8004Feedback('celo', [{
+      agentId: 1, client: '0xc', feedbackIndex: 1, rawValue: '5', value: 5,
+      valueDecimals: 0, tag1: 'q\u0000', tag2: '\u0000', revoked: false,
+    }]);
+    const row = (f.captured[0].rows as Array<Record<string, unknown>>)[0];
+    expect(row.tag1).toBe('q');
+    expect(row.tag2).toBe('');
   });
 });

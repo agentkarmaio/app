@@ -3513,6 +3513,24 @@ const ERC8004_UPSERT_CHUNK = 500;
  * passes rows that ALL carry `feedback`. Every row in a single call therefore
  * has an identical column set — required for PostgREST's batch ON CONFLICT.
  */
+/**
+ * Postgres text and jsonb cannot hold U+0000, so one NUL anywhere in a row
+ * rejects the whole upsert batch. Registry data is attacker-controlled
+ * (on-chain tokenURI bytes, feedback tags, remote registration JSON), so strip
+ * NUL from every string and object key before writing. Celo agent 10220's
+ * binary tokenURI froze the Celo registry cursor for days (2026-12-02).
+ */
+function stripNul<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(/\u0000/g, '') as T;
+  if (Array.isArray(value)) return value.map(stripNul) as T;
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k.replace(/\u0000/g, ''), stripNul(v)]),
+    ) as T;
+  }
+  return value;
+}
+
 export async function upsertErc8004Agents(chain: string, agents: ScannedAgent[]): Promise<number> {
   if (agents.length === 0) return 0;
   const nowIso = new Date().toISOString();
@@ -3573,7 +3591,7 @@ export async function upsertErc8004Agents(chain: string, agents: ScannedAgent[])
       row.feedback_sum = a.feedback!.sum;
       row.feedback_avg = a.feedback!.avg;
     }
-    return row;
+    return stripNul(row);
   });
 
   let written = 0;
@@ -3604,7 +3622,7 @@ export async function upsertErc8004Feedback(chain: string, feedback: ScannedFeed
     tag2: f.tag2,
     revoked: f.revoked,
     indexed_at: nowIso,
-  }));
+  })).map(stripNul);
 
   let written = 0;
   for (let i = 0; i < rows.length; i += ERC8004_UPSERT_CHUNK) {
