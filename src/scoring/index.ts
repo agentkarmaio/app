@@ -597,7 +597,10 @@ export function calculateScore(
     const rawLocal = clamp01(feedbackDeliveryRate as number);
     const confidence = Math.min(1, (feedbackCount as number) / FEEDBACK_FULL_CONFIDENCE_N);
     const local = confidence * rawLocal + (1 - confidence) * FEEDBACK_NEUTRAL_PRIOR;
-    blendedAttestation = onChain * 0.4 + local * 0.6;
+    // RFC §4: the 0.4 / 0.6 blend applies only when BOTH sources are present;
+    // otherwise the present source stands alone. Blending against an absent
+    // attestation capped Tier-1 at 0.6 and made perfect feedback lower a score.
+    blendedAttestation = onChain > 0 ? onChain * 0.4 + local * 0.6 : local;
     tier1 = blendedAttestation;
   } else if (onChain > 0) {
     blendedAttestation = onChain;
@@ -625,6 +628,12 @@ export function calculateScore(
   // Earned Tier-1 = the receipt-gated path above (8004 / feedback / pay.sh).
   // Bonds/wills are "borrowed" and must NOT count as earned for ceiling purposes.
   const hasEarnedTier1 = tier1 != null && tier1 > 0;
+  // Strong receipts need a source a payer cannot write for itself: an on-chain
+  // attestation or operator-attested settlement. Delivery feedback is one vote
+  // per paying wallet, cheap to manufacture, so on its own it lifts the score
+  // and the badge but never the "Excellent" ceiling (RFC §4). Read before the
+  // bond fold below, so a bond cannot supply the strength either.
+  const tier1Strong = (onChain > 0 || payshCount > 0) && tier1 != null && tier1 >= 0.7;
 
   // Fold the new signal_events (bonds / heartbeat / will). is_demo excluded.
   const sig = aggregateSignalEvents(signalEvents ?? [], hasEarnedTier1);
@@ -676,7 +685,7 @@ export function calculateScore(
     counterparties: uniqueCounterparties,
     daysActive,
     hasTier1Receipts: tier1 != null && tier1 > 0,
-    tier1Strong: tier1 != null && tier1 >= 0.7,
+    tier1Strong,
     borrowedTier1Only: sig.borrowedTier1Only,
   };
   const providerTier = evidenceGatedTier(tiered.score, providerEvidence);
